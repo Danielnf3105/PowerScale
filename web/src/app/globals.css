@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+:root {
+  --background: 222 47% 6%;
+  --foreground: 210 40% 98%;
+  --card: 222 47% 9%;
+  --card-foreground: 210 40% 98%;
+  --muted: 223 25% 16%;
+  --muted-foreground: 215 20% 70%;
+  --primary: 190 95% 45%;
+  --primary-foreground: 222 47% 8%;
+  --border: 223 25% 18%;
+  --radius: 14px;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+/* Subtle background grid (Arvow-ish) */
+.bg-grid {
+  background-image: radial-gradient(
+      circle at 1px 1px,
+      hsl(var(--border)) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      circle at 1px 1px,
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 0
+    );
+  background-size: 28px 28px, 140px 140px;
+  background-position: 0 0, 0 0;
+}
+
+/* Nice selection color */
+::selection {
+  background: rgba(16, 185, 212, 0.25);
+}
+

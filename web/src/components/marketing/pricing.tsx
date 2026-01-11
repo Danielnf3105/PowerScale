@@ -74,7 +74,7 @@ export function Pricing() {
             </ul>
 
             <div className="mt-6">
-              <ButtonLink href="/app" variant={t.highlight ? "primary" : "secondary"} className="w-full">
+              <ButtonLink href="/dashboard/batches/generate" variant={t.highlight ? "primary" : "secondary"} className="w-full">
                 Start with this plan
               </ButtonLink>
             </div>

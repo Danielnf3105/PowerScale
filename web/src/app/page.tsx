@@ -29,7 +29,7 @@ export default function HomePage() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-3 md:justify-end">
-                <ButtonLink href="/app" size="lg">
+                <ButtonLink href="/dashboard/batches/generate" size="lg">
                   Explore the dashboard
                 </ButtonLink>
                 <ButtonLink href="#pricing" variant="secondary" size="lg">

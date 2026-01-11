@@ -32,7 +32,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <ButtonLink href="/app" variant="secondary" className="hidden sm:inline-flex">
+          <ButtonLink href="/dashboard/batches/generate" variant="secondary" className="hidden sm:inline-flex">
             Open demo
           </ButtonLink>
           <ButtonLink href="#pricing" variant="primary">

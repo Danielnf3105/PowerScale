@@ -22,7 +22,7 @@ export function Hero() {
           </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <ButtonLink href="/app" size="lg">
+            <ButtonLink href="/dashboard/batches/generate" size="lg">
               Open demo dashboard
             </ButtonLink>
             <ButtonLink href="#workflow" variant="secondary" size="lg">

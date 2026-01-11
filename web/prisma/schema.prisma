@@ -1,0 +1,305 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Workspace {
+  id          String   @id @default(cuid())
+  name        String
+  ownerUserId String
+  createdAt   DateTime @default(now())
+
+  campaigns        Campaign[]
+  articles         Article[]
+  integrations     Integration[]
+  feeds            Feed[]
+  knowledgeBases   KnowledgeBase[]
+  customImages     CustomImage[]
+  folders          Folder[]
+  generationBatches GenerationBatch[]
+  shopifyStore     ShopifyStore?
+  shopifyProducts  ShopifyProduct[]
+  shopifyCollections ShopifyCollection[]
+
+  @@map("workspaces")
+}
+
+model Campaign {
+  id             String   @id @default(cuid())
+  workspaceId    String
+  name           String
+  isDefault      Boolean  @default(false)
+  autoBlogEnabled Boolean @default(false)
+  autoMode       String   // FULL_AUTOMATION | PLANNED_AUTOMATION | AUTOMATION_WITH_REVIEW
+  status         String   // OFF | RUNNING | PAUSED
+  nextBatchAt    DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  workspace       Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  articles        Article[]
+  generationBatches GenerationBatch[]
+
+  @@map("campaigns")
+}
+
+model Integration {
+  id          String   @id @default(cuid())
+  workspaceId String
+  type        String   // WORDPRESS | WEBFLOW | SHOPIFY | etc.
+  name        String
+  configJson  String   @db.Text
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("integrations")
+}
+
+model Feed {
+  id          String   @id @default(cuid())
+  workspaceId String
+  type        String   // RSS | KEYWORDS | YOUTUBE_CHANNEL | etc.
+  name        String
+  configJson  String   @db.Text
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("feeds")
+}
+
+model KnowledgeBase {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  assets    KnowledgeAsset[]
+
+  @@map("knowledge_bases")
+}
+
+model KnowledgeAsset {
+  id             String   @id @default(cuid())
+  knowledgeBaseId String
+  type           String   // WEBSITE | PDF | PLAIN_TEXT | YOUTUBE_CHANNEL
+  source         String   @db.Text
+  metadataJson   String   @db.Text
+  status         String   // PROCESSING | READY | FAILED
+  createdAt      DateTime @default(now())
+
+  knowledgeBase KnowledgeBase @relation(fields: [knowledgeBaseId], references: [id], onDelete: Cascade)
+
+  @@map("knowledge_assets")
+}
+
+model CustomImage {
+  id          String   @id @default(cuid())
+  workspaceId String
+  url         String
+  filename    String
+  tags        String[] @default([])
+  folderId    String?
+  createdAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("custom_images")
+}
+
+model Folder {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String
+  createdAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("folders")
+}
+
+model Article {
+  id                   String    @id @default(cuid())
+  workspaceId          String
+  campaignId           String?
+  type                 String    // SEO | NEWS | YOUTUBE_TO_BLOG | etc.
+  status               String    // QUEUED | GENERATING | GENERATED | FAILED | ARCHIVED | DRAFT | PUBLISHED
+  title                String
+  slug                 String?
+  primaryKeyword       String?   @db.Text
+  contentHtml          String    @db.Text
+  contentMd            String    @db.Text
+  metaTitle            String?   @db.Text
+  metaDescription      String?   @db.Text
+  canonicalUrl         String?
+  ogImageUrl           String?
+  schemaJsonLd         Json?     @db.JsonB
+  readingTimeMinutes   Int?
+  featuredImage        String?
+  sourceMetaJson       String    @db.Text
+  generationOptionsJson String?  @db.Text
+  knowledgeBaseIdUsed  String?
+  publishedAt          DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  workspace        Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  campaign         Campaign?         @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  revisions        ArticleRevision[]
+  generationBatchItem GenerationBatchItem?
+
+  @@index([workspaceId])
+  @@index([campaignId])
+  @@index([status])
+  @@map("articles")
+}
+
+model ArticleRevision {
+  id         String   @id @default(cuid())
+  articleId  String
+  versionNumber Int    @default(1)
+  contentHtml String  @db.Text
+  contentMd  String   @db.Text
+  notes      String   @db.Text
+  createdBy  String   // userId or "AI"
+  isCurrent  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@index([articleId])
+  @@map("article_revisions")
+}
+
+model GenerationBatch {
+  id          String   @id @default(cuid())
+  workspaceId String
+  campaignId  String?
+  type        String   // SEO | NEWS | YOUTUBE
+  status      String   // QUEUED | RUNNING | COMPLETED | COMPLETED_WITH_ERRORS | FAILED | CANCELED
+  totalCount  Int      @default(0)
+  successCount Int     @default(0)
+  failureCount Int     @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  campaign  Campaign?           @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  items     GenerationBatchItem[]
+  newsStories NewsStory[]
+
+  @@index([workspaceId])
+  @@index([status])
+  @@map("generation_batches")
+}
+
+model GenerationBatchItem {
+  id          String   @id @default(cuid())
+  batchId     String
+  articleId   String
+  inputType   String   // KEYWORD | NEWS_STORY | YOUTUBE_URL
+  inputJson   Json     @db.JsonB
+  status      String   // QUEUED | RUNNING | SUCCESS | FAILED
+  error       String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  batch   GenerationBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  article Article          @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@unique([articleId])
+  @@index([batchId])
+  @@index([status])
+  @@map("generation_batch_items")
+}
+
+model NewsStory {
+  id          String   @id @default(cuid())
+  batchId     String?
+  url         String   @db.Text
+  title       String   @db.Text
+  snippet     String   @db.Text
+  sourceName  String
+  publishedAt DateTime
+  rawHtml     String?  @db.Text
+  extractedText String? @db.Text
+  metadataJson String  @db.Text
+  createdAt   DateTime @default(now())
+
+  batch GenerationBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
+
+  @@index([batchId])
+  @@map("news_stories")
+}
+
+model ShopifyStore {
+  id              String   @id @default(cuid())
+  workspaceId     String   @unique
+  shopDomain      String
+  accessTokenEncrypted String @db.Text
+  installedAt     DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("shopify_stores")
+}
+
+model ShopifyProduct {
+  id          String   @id @default(cuid())
+  workspaceId String
+  productId   String
+  title       String   @db.Text
+  handle      String
+  url         String   @db.Text
+  description String?  @db.Text
+  images      String[] @default([])
+  tags        String[] @default([])
+  vendor      String?
+  productType String?
+  variantsJson Json?   @db.JsonB
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, productId])
+  @@index([workspaceId])
+  @@index([handle])
+  @@map("shopify_products")
+}
+
+model ShopifyCollection {
+  id          String   @id @default(cuid())
+  workspaceId String
+  collectionId String
+  title       String   @db.Text
+  handle      String
+  url         String   @db.Text
+  description String?  @db.Text
+  rulesJson   Json?    @db.JsonB
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, collectionId])
+  @@index([workspaceId])
+  @@index([handle])
+  @@map("shopify_collections")
+}

@@ -12,7 +12,7 @@ export function SiteFooter() {
           <Link href="/" className="hover:text-white">
             Home
           </Link>
-          <Link href="/app" className="hover:text-white">
+          <Link href="/dashboard/batches/generate" className="hover:text-white">
             Demo dashboard
           </Link>
           <a href="#pricing" className="hover:text-white">

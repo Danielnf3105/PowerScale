@@ -1,6 +1,6 @@
 # PowerScale (demo)
 
-Arvow-inspired UI for **AI SEO targeting** (ChatGPT / Claude / Grok / DeepSeek).
+**AI SEO targeting** (ChatGPT / Claude / Grok / DeepSeek).
 
 This repo ships a **modern landing page + demo dashboard** you can extend with your real crawlers, SERP collectors, model-query runs, and a backend.
 
